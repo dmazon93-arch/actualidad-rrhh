@@ -209,6 +209,8 @@ def recoger(hoy=None):
         print(f"{x['id']} | {x['fecha']} | {x['seccion'][:28]} | {x['de'][:60]} | {x['titulo'][:420]}")
     print(f"\n{len(C)} candidatos. Leído hasta: {hasta}. Sin leer: {fallos or 'ninguna'}")
     print("Si eliges una convalidación o corrección del BOE cuyo contenido está en otra norma, lee esa norma (python3 actualidad.py texto BOE-A-...) y añade al aviso el campo «original» con su id: el enlace llevará a ella.")
+    print("Si eliges una convocatoria de ayudas, el extracto del BOE no basta: la lista de beneficiarios es general y cada modalidad puede tener la suya. Busca en la convocatoria completa si una universidad pública puede pedirla. "
+          "Si no puede, no la publiques. Si no consigues leerla, dilo en el resumen: «Falta confirmar si pueden pedirla las universidades».")
 
 
 def ver_texto(i):
