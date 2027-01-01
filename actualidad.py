@@ -175,6 +175,9 @@ LEE = {"BOE": boe, "DOGV": dogv, "BOUA": boua, "CRUE": crue, "AEI": aei, "ANECA"
 
 
 # ---------- órdenes ----------
+ID_BOE, VER_BOE = re.compile(r"BOE-[AB]-20\d\d-\d{1,6}"), "https://www.boe.es/diario_boe/txt.php?id="
+
+
 def lee(f, si_no):
     return json.loads(f.read_text("utf-8")) if f.exists() else si_no
 
@@ -205,10 +208,14 @@ def recoger(hoy=None):
     for x in C:
         print(f"{x['id']} | {x['fecha']} | {x['seccion'][:28]} | {x['de'][:60]} | {x['titulo'][:420]}")
     print(f"\n{len(C)} candidatos. Leído hasta: {hasta}. Sin leer: {fallos or 'ninguna'}")
+    print("Si eliges una convalidación o corrección del BOE cuyo contenido está en otra norma, lee esa norma (python3 actualidad.py texto BOE-A-...) y añade al aviso el campo «original» con su id: el enlace llevará a ella.")
 
 
 def ver_texto(i):
-    x = next(x for x in lee(T / "candidatos.json", {"candidatos": []})["candidatos"] if x["id"] == i)
+    C = {x["id"]: x for x in lee(T / "candidatos.json", {"candidatos": []})["candidatos"]}
+    x = C.get(i) or (ID_BOE.fullmatch(i) and {"fuente": "BOE", "titulo": i, "enlace": VER_BOE + i})
+    if not x:
+        sys.exit("Ese id no está entre los candidatos.")
     if x["fuente"] == "BOE":
         h = baja(f"https://www.boe.es/diario_boe/xml.php?id={i}").decode("utf-8", "replace")
         m = re.search(r"<fecha_vigencia>(\d{4})(\d\d)(\d\d)", h)
@@ -230,13 +237,20 @@ def fallos_de(a, cand):
     m, c = [], cand.get(a.get("id"))
     if not c:
         return ["el id no está entre los candidatos"]
-    if set(a) - {"id", "titulo", "resumen", "referencia", "temas", "vigor"}:
+    if set(a) - {"id", "titulo", "resumen", "referencia", "temas", "vigor", "original"}:
         m.append("sobran campos")
     for k, n, x in (("titulo", 15, 110), ("resumen", 40, 480), ("referencia", 5, 140)):
         if not isinstance(a.get(k), str) or not n <= len(a[k]) <= x or re.search(r"[<>\n]|https?:", a[k]):
             m.append(f"{k}: entre {n} y {x} letras, sin enlaces, etiquetas ni saltos de línea")
     if not isinstance(a.get("temas"), list) or not a["temas"] or not set(a["temas"]) <= set(TEMAS):
         m.append(f"temas: uno o más de {TEMAS}")
+    if a.get("original") is not None:  # la norma convalidada o corregida, para que el enlace lleve a donde está lo que se cuenta
+        try:
+            bien = ID_BOE.fullmatch(a["original"]) and b"<texto>" in baja("https://www.boe.es/diario_boe/xml.php?id=" + a["original"])
+        except (OSError, TypeError):
+            bien = False
+        if not bien or c["fuente"] != "BOE":
+            m.append("original: el id del BOE de la norma convalidada o corregida, por ejemplo BOE-A-2026-26373")
     if a.get("vigor") is not None:
         try:
             date.fromisoformat(a["vigor"])
@@ -267,7 +281,7 @@ def guardar():
         f = R / "avisos" / f"{x['fecha'][:7]}.json"
         d = lee(f, {"avisos": []})
         d["avisos"].append({"id": a["id"], "fecha": x["fecha"], "tipo": "norma" if x["fuente"] in NORMAS else "noticia", "fuente": x["fuente"], "titulo": a["titulo"],
-                            "resumen": a["resumen"], "referencia": a["referencia"], "temas": [t for t in TEMAS if t in a["temas"]], "vigor": a.get("vigor"), "enlace": x["enlace"]})
+                            "resumen": a["resumen"], "referencia": a["referencia"], "temas": [t for t in TEMAS if t in a["temas"]], "vigor": a.get("vigor"), "enlace": VER_BOE + a["original"] if a.get("original") else x["enlace"]})
         d["avisos"].sort(key=lambda v: (v["fecha"], v["id"]), reverse=True)
         escribe(f, d)
     e = lee(R / "estado.json", {})
