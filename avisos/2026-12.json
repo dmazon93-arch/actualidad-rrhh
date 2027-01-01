@@ -1,0 +1,50 @@
+{
+ "avisos": [
+  {
+   "id": "DOGV-502454",
+   "fecha": "2026-12-31",
+   "tipo": "norma",
+   "fuente": "DOGV",
+   "titulo": "Los sueldos públicos de la Generalitat suben un 4,5 %",
+   "resumen": "Desde el 1 de enero de 2027, sobre lo vigente a 31 de diciembre de 2026. Las indemnizaciones y las cuotas de empresa no suben de forma automática. Para las universidades públicas valencianas, autoriza a las consellerias a trasladar la subida a su financiación.",
+   "referencia": "Decreto ley 12/2026, de 29 de diciembre, del Consell",
+   "temas": [
+    "Función pública",
+    "Comunitat Valenciana",
+    "Universidades"
+   ],
+   "vigor": "2027-01-01",
+   "enlace": "https://dogv.gva.es/datos/2026/12/31/pdf/2026_41127_es.pdf"
+  },
+  {
+   "id": "BOE-A-2026-27039",
+   "fecha": "2026-12-24",
+   "tipo": "norma",
+   "fuente": "BOE",
+   "titulo": "Convalidados los nuevos permisos por fallecimiento y nacimiento",
+   "resumen": "Son diez días hábiles por fallecimiento de cónyuge, pareja de hecho o familiar de primer grado de consanguinidad, y veinte semanas por nacimiento. Se aplican desde el 26 de noviembre de 2026. La semana añadida por nacimiento se puede pedir desde el 1 de marzo de 2027.",
+   "referencia": "Real Decreto-ley 42/2026, convalidado por el Congreso",
+   "temas": [
+    "Función pública",
+    "Laboral"
+   ],
+   "vigor": "2026-11-26",
+   "enlace": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27039"
+  },
+  {
+   "id": "BOE-A-2026-26651",
+   "fecha": "2026-12-19",
+   "tipo": "norma",
+   "fuente": "BOE",
+   "titulo": "Los sexenios de investigación se piden del 8 al 29 de enero",
+   "resumen": "Es la convocatoria de 2026 para el personal funcionario, de carrera e interino, de los cuerpos docentes universitarios. Lo que se reconozca tiene efectos económicos desde el 1 de enero de 2027. Si no hay respuesta en seis meses, se entiende denegado.",
+   "referencia": "Convocatoria de sexenios de 2026",
+   "temas": [
+    "Universidades",
+    "Investigación"
+   ],
+   "vigor": null,
+   "enlace": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26651"
+  }
+ ]
+}
