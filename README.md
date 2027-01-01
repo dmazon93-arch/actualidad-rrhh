@@ -12,3 +12,5 @@ Resúmenes breves de novedades sobre función pública, ámbito laboral, univers
 - `actualidad.py`: lee las fuentes y comprueba los avisos antes de guardarlos. Fuentes: BOE, DOGV, BOUA, CRUE, Agencia Estatal de Investigación, ANECA y Generalitat.
 
 Una tarea programada lo actualiza de lunes a viernes.
+
+Las convocatorias de ayudas no se recogen. Las adjudicaciones, solo si la universidad del servicio figura en la resolución.

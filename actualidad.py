@@ -27,6 +27,11 @@ CLAVE = re.compile(r"universi|investigador|investigación|científic|predoctoral
                    r"muface|clases pasivas|prevención de riesgos|igualdad|teletrabajo|empleo público", re.I)
 RUIDO = re.compile(r"plan(?:es)? de estudios|convenio colectivo de la empresa|revisión salarial|extravío|título universitario oficial|"
                    r"recurso de inconstitucionalidad|farmac|sanitari|deportiv|nominativa|erasmus|matrícula", re.I)
+# Ayudas: las convocatorias no interesan; las adjudicaciones, solo si la universidad figura en la resolución
+AYUDA = re.compile(r"ayudas?\b|subvenci|becas?\b|contratos? (?:de personal investigador|predoctoral|postdoctoral)|proyectos? de (?:investigación|I\+D|colaboración|generación)", re.I)
+CONVOCA = re.compile(r"\bconvocan?\b|bases reguladoras|se aprueba la convocatoria|convocatoria .{0,80}de concesión|convocatoria .{0,60}plazo", re.I)
+ADJUDICA = re.compile(r"\bconceden?\b|de concesión de|\badjudica|\botorgan?\b|\bfinancian?\b|se resuelve|resuelve la convocatoria|resolución (?:definitiva|parcial|provisional)|beneficiari[oa]s de", re.I)
+UA = re.compile(r"universi(?:dad|tat)\s+(?:de\s+|d\s*['’´]\s*)(?:alicante|alacant)", re.I)
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 
 
@@ -187,6 +192,42 @@ def escribe(f, o):
     f.write_text(json.dumps(o, ensure_ascii=False, indent=1) + "\n", "utf-8", newline="\n")
 
 
+def de_pdf(b):
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "a.pdf").write_bytes(b)
+        subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", str(Path(d) / "a.pdf"), str(Path(d) / "a.txt")], check=True)
+        return (Path(d) / "a.txt").read_text("utf-8", "replace")
+
+
+def resolucion(x):
+    """El texto donde se ve a quién se ha concedido. En la AEI, los PDF que enlaza la noticia."""
+    b = baja(x["enlace"].replace("/diario_boe/txt.php", "/diario_boe/xml.php"))
+    if b[:4] == b"%PDF":
+        return de_pdf(b)
+    h = b.decode("utf-8", "replace")
+    pdf = [u for u in dict.fromkeys(re.findall(r'href="([^"]+\.pdf)"', h)) if re.search(r"convocatory_info|resol|conced", u, re.I)] if x["fuente"] == "AEI" else []
+    u = [v for v in (urljoin(x["enlace"], v) for v in pdf[:4]) if urlsplit(v).netloc == FUENTES["AEI"]]
+    if x["fuente"] == "AEI" and not u:
+        raise ValueError("la noticia no enlaza la resolución")
+    return "\n".join([texto(h)] + [de_pdf(baja(v)) for v in u])
+
+
+def criba_ayudas(C):
+    r = []
+    for x in C:
+        t = x["titulo"]
+        if x["seccion"].startswith("I. ") or x["fuente"] == "BOUA" or not AYUDA.search(t):
+            r.append(x)
+        elif ADJUDICA.search(t) and not CONVOCA.search(t):
+            try:
+                n = len(UA.findall(resolucion(x)))
+            except Exception:
+                n = None
+            if n != 0:
+                r.append({**x, "ua": n})
+    return r
+
+
 def publicados():
     return {a["id"] for f in (R / "avisos").glob("*.json") for a in lee(f, {"avisos": []})["avisos"]}
 
@@ -204,13 +245,12 @@ def recoger(hoy=None):
         except Exception as x:  # una fuente caída no impide leer las demás; se reintenta al día siguiente desde la misma fecha
             fallos.append(n)
             print(f"NO SE HA PODIDO LEER {n}: {type(x).__name__}: {str(x)[:200]}")
+    C = criba_ayudas(C)
     escribe(T / "candidatos.json", {"hasta": hasta, "fallos": fallos, "candidatos": C})
     for x in C:
-        print(f"{x['id']} | {x['fecha']} | {x['seccion'][:28]} | {x['de'][:60]} | {x['titulo'][:420]}")
+        print(f"{x['id']} | {x['fecha']} | {x['seccion'][:28]} | {x['de'][:60]} | {x['titulo'][:420]}" + ("" if "ua" not in x else f" | AYUDA: la Universidad de Alicante figura {x['ua']} veces" if x["ua"] else " | AYUDA: no se ha podido comprobar si figura la Universidad de Alicante"))
     print(f"\n{len(C)} candidatos. Leído hasta: {hasta}. Sin leer: {fallos or 'ninguna'}")
     print("Si eliges una convalidación o corrección del BOE cuyo contenido está en otra norma, lee esa norma (python3 actualidad.py texto BOE-A-...) y añade al aviso el campo «original» con su id: el enlace llevará a ella.")
-    print("Si eliges una convocatoria de ayudas, el extracto del BOE no basta: la lista de beneficiarios es general y cada modalidad puede tener la suya. Busca en la convocatoria completa si una universidad pública puede pedirla. "
-          "Si no puede, no la publiques. Si no consigues leerla, dilo en el resumen: «Falta confirmar si pueden pedirla las universidades».")
 
 
 def ver_texto(i):
@@ -225,12 +265,13 @@ def ver_texto(i):
     else:
         b = baja(x["enlace"] if x["fuente"] != "BOUA" else "https://www.boua.ua.es/Acuerdos/DescargarAcuerdo/" + i[5:])
         if b[:4] == b"%PDF":
-            with tempfile.TemporaryDirectory() as d:
-                (Path(d) / "a.pdf").write_bytes(b)
-                subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", str(Path(d) / "a.pdf"), str(Path(d) / "a.txt")], check=True)
-                t = (Path(d) / "a.txt").read_text("utf-8", "replace")
+            t = de_pdf(b)
         else:
             t = texto(b.decode("utf-8", "replace"))
+    if x.get("ua"):  # las listas son larguísimas y llevan nombres: solo lo que rodea a la universidad
+        L = resolucion(x).splitlines()
+        v = sorted({k for i, l in enumerate(L) if UA.search(l) for k in range(max(0, i - 3), i + 4)})
+        t = t[:6000] + "\n\nDONDE FIGURA LA UNIVERSIDAD DE ALICANTE (puede llevar nombres de personas: no los publiques):\n" + "\n".join(L[k] for k in v[:250])
     print(x["titulo"], x["enlace"], re.sub(r"[ \t]+", " ", t), sep="\n\n")
 
 
