@@ -1,0 +1,51 @@
+{
+  "fecha": "2027-01-01",
+  "fuentes": [
+    {
+      "nombre": "BOE sumario",
+      "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20261231",
+      "curl": "Falla: curl: (56) CONNECT tunnel failed, response 403 (HTTP 000, sin tipo, 0 B)",
+      "webfetch": "Falla: getaddrinfo ENOTFOUND www.boe.es. In this cloud session a host fails to resolve like this when it is outside the session's allowed network domains, or does not exist.",
+      "legible": false,
+      "detalle": "Bloqueado por la política de red del entorno: www.boe.es no está entre los dominios permitidos."
+    },
+    {
+      "nombre": "BOE texto",
+      "url": "https://www.boe.es/diario_boe/xml.php?id=BOE-A-2026-26651",
+      "curl": "Falla: curl: (56) CONNECT tunnel failed, response 403 (HTTP 000, sin tipo, 0 B)",
+      "webfetch": "Falla: getaddrinfo ENOTFOUND www.boe.es. In this cloud session a host fails to resolve like this when it is outside the session's allowed network domains, or does not exist.",
+      "legible": false,
+      "detalle": "Bloqueado por la política de red del entorno: www.boe.es no está entre los dominios permitidos."
+    },
+    {
+      "nombre": "DOGV sumario",
+      "url": "https://dogv.gva.es/dogv-portal/dogv?date=2026-12-31&lang=es_es",
+      "curl": "Falla: curl: (56) CONNECT tunnel failed, response 403 (HTTP 000, sin tipo, 0 B)",
+      "webfetch": "Falla: getaddrinfo ENOTFOUND dogv.gva.es. In this cloud session a host fails to resolve like this when it is outside the session's allowed network domains, or does not exist.",
+      "legible": false,
+      "detalle": "Bloqueado por la política de red del entorno: dogv.gva.es no está entre los dominios permitidos."
+    },
+    {
+      "nombre": "DOGV PDF",
+      "url": "https://dogv.gva.es/datos/2026/12/31/pdf/2026_41127_es.pdf",
+      "curl": "Falla: curl: (56) CONNECT tunnel failed, response 403 (HTTP 000, sin tipo, 0 B)",
+      "webfetch": "Falla: getaddrinfo ENOTFOUND dogv.gva.es. In this cloud session a host fails to resolve like this when it is outside the session's allowed network domains, or does not exist.",
+      "legible": false,
+      "detalle": "Bloqueado por la política de red del entorno: dogv.gva.es no está entre los dominios permitidos. No se ha podido probar la extracción de texto."
+    },
+    {
+      "nombre": "BOUA",
+      "url": "https://www.boua.ua.es/es/",
+      "curl": "Falla: curl: (56) CONNECT tunnel failed, response 403 (HTTP 000, sin tipo, 0 B)",
+      "webfetch": "Falla: getaddrinfo ENOTFOUND www.boua.ua.es. In this cloud session a host fails to resolve like this when it is outside the session's allowed network domains, or does not exist.",
+      "legible": false,
+      "detalle": "Bloqueado por la política de red del entorno: www.boua.ua.es no está entre los dominios permitidos. No se ha podido comprobar cómo obtener la lista de anuncios."
+    }
+  ],
+  "resumen_ejemplo": {
+    "titulo": "",
+    "resumen": "",
+    "norma": "",
+    "enlace": ""
+  }
+}
